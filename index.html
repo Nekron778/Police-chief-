@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Руководство по совершенствованию военного потанцевала — Police Chief</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#121c2e; --panel2:#16223a; --line:#23324d;
+    --gold:#f5b942; --gold2:#ffd166; --blue:#3f7fd9; --txt:#e8edf5; --muted:#9fb0c7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font:17px/1.55 "PT Sans", Arial, sans-serif;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 16px 90px}
+  header{
+    padding:34px 4px 22px; border-bottom:2px solid var(--gold);
+  }
+  .badge-top{
+    display:inline-flex; align-items:center; gap:8px;
+    background:linear-gradient(90deg,#1c2c4d,#24365c);
+    border:1px solid var(--gold); color:var(--gold2);
+    font-weight:bold; font-size:13px; letter-spacing:.06em;
+    padding:5px 12px; border-radius:20px; text-transform:uppercase;
+  }
+  h1{font-size:27px; line-height:1.25; margin:14px 0 10px; color:#fff}
+  h1 em{color:var(--gold2); font-style:normal}
+  .sub{color:var(--muted); margin:0 0 6px}
+  h2{
+    font-size:22px; margin:34px 0 12px; padding:10px 14px;
+    background:linear-gradient(90deg,#1c2c4d,#16223a);
+    border-left:4px solid var(--gold); border-radius:6px;
+    scroll-margin-top:16px;
+  }
+  h3{
+    font-size:18px; margin:26px 0 10px; color:var(--gold2);
+    scroll-margin-top:16px;
+  }
+  p{margin:10px 0}
+  .note{
+    background:var(--panel); border:1px solid var(--line);
+    border-left:4px solid var(--blue); border-radius:8px;
+    padding:12px 14px; margin:12px 0;
+  }
+  .note.warn{border-left-color:var(--gold)}
+  .note .lbl{color:var(--gold2); font-weight:bold; font-size:14px; letter-spacing:.04em}
+  /* оглавление */
+  details.toc{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    margin:20px 0;
+  }
+  details.toc summary{
+    cursor:pointer; padding:13px 16px; font-weight:bold; font-size:17px;
+    color:var(--gold2); list-style:none; display:flex; align-items:center; gap:10px;
+  }
+  details.toc summary::-webkit-details-marker{display:none}
+  details.toc summary .chev{transition:transform .25s; margin-left:auto; color:var(--muted)}
+  details.toc[open] summary .chev{transform:rotate(180deg)}
+  .toc-list{padding:2px 18px 14px; margin:0}
+  .toc-list a{
+    display:block; padding:9px 12px; margin:6px 0;
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    color:var(--txt); text-decoration:none; font-weight:bold;
+  }
+  .toc-list a span{color:var(--gold2); margin-right:8px}
+  .toc-list a:active{background:#1d2c48}
+  /* карточки статов */
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0}
+  .stat{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px;
+  }
+  .stat .nm{font-weight:bold; color:var(--gold2)}
+  .stat .ds{color:var(--muted); font-size:15px; margin-top:3px}
+  .prior{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;
+  }
+  .prior-card{
+    background:var(--panel2); border:1px solid var(--gold); border-radius:12px;
+    padding:12px 10px; text-align:center;
+  }
+  .prior-cap{color:var(--muted); font-size:13px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:8px}
+  .prior-win{
+    color:var(--gold2); font-weight:bold; font-size:17px;
+    background:rgba(245,185,66,.12); border:1px solid var(--gold); border-radius:8px; padding:9px 6px;
+  }
+  .prior-vs{color:var(--muted); font-size:13px; margin:7px 0}
+  .prior-vs b{color:var(--gold); font-size:15px}
+  .prior-lose{border:1px dashed var(--line); border-radius:8px; padding:9px 6px; font-size:16px; color:var(--txt)}
+  ul.rules{margin:10px 0; padding-left:4px; list-style:none}
+  ul.rules li{
+    margin:10px 0; padding-left:26px; position:relative;
+  }
+  ul.rules li::before{
+    content:""; position:absolute; left:2px; top:8px;
+    width:8px; height:8px; border-radius:2px; background:var(--gold); transform:rotate(45deg);
+  }
+  ul.rules b{color:var(--gold2)}
+  /* вкладки */
+  .tabset{margin:18px 0}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+  .chips button{
+    background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:20px; padding:8px 14px; font:inherit; font-size:15px; font-weight:bold;
+    cursor:pointer; transition:background .2s, border-color .2s, color .2s;
+  }
+  .chips button:hover{border-color:var(--gold)}
+  .chips button[aria-selected="true"]{
+    background:linear-gradient(90deg,#6b4a12,#8a5f1a);
+    border-color:var(--gold); color:#fff;
+  }
+  .pane{display:none}
+  .pane.active{display:block; animation:fade .3s}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  /* тир-блоки */
+  .tier{
+    display:flex; gap:12px; margin:10px 0;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; align-items:flex-start;
+  }
+  .tier-badge{
+    flex:0 0 44px; text-align:center; font-weight:bold; font-size:16px;
+    padding:7px 0; border-radius:8px; color:#101828;
+  }
+  .t-sp{background:linear-gradient(180deg,#ffe08a,#f0a92e); box-shadow:0 0 10px rgba(245,185,66,.35)}
+  .t-s{background:linear-gradient(180deg,#ffb36b,#f07f2e)}
+  .t-a{background:linear-gradient(180deg,#c9a6ff,#8f5fe0); color:#fff}
+  .t-bp{background:linear-gradient(180deg,#7fd4f7,#2f9bd6)}
+  .t-b{background:linear-gradient(180deg,#9be3a0,#4caf50); color:#0f2415}
+  .t-c{background:linear-gradient(180deg,#b9c4d4,#78909c)}
+  .tier ul{margin:2px 0 0; padding:0; list-style:none; flex:1}
+  .tier li{margin:5px 0}
+  .tier li b{color:#fff}
+  .pane-title{
+    font-weight:bold; color:var(--gold2); font-size:17px; margin:16px 0 10px;
+    padding-bottom:8px; border-bottom:1px solid var(--line);
+  }
+  .pane-title small{display:block; color:var(--muted); font-weight:normal; font-size:14px; margin-top:3px}
+  /* шмот */
+  .slot-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0}
+  .slot{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+  }
+  .slot .ic{font-size:22px}
+  .slot .nm{font-weight:bold; margin-top:4px}
+  .slot .ef{color:var(--gold2); font-size:15px}
+  footer{
+    margin-top:40px; padding:16px; text-align:center;
+    background:var(--panel); border:1px solid var(--gold); border-radius:12px;
+  }
+  footer .who{color:var(--gold2); font-weight:bold}
+  footer .sm{color:var(--muted); font-size:14px; margin-top:4px}
+  /* кнопка наверх */
+  #toTop{
+    position:fixed; right:16px; bottom:18px; width:46px; height:46px;
+    border-radius:50%; border:1px solid var(--gold);
+    background:rgba(18,28,46,.92); color:var(--gold2); font-size:22px;
+    cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s;
+    z-index:50;
+  }
+  #toTop.show{opacity:1; pointer-events:auto}
+  /* появление блоков */
+  .reveal{opacity:1}
+  @media (prefers-reduced-motion: no-preference){
+    .reveal{opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s}
+    .reveal.in{opacity:1; transform:none}
+  }
+  @media (max-width:430px){
+    .stat-grid{grid-template-columns:1fr}
+    .slot-row{grid-template-columns:1fr}
+    h1{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="badge-top">🚔 Police Chief · Гайд</span>
+  <h1>Руководство по совершенствованию военного потанцевала</h1>
+  <p class="sub">P. S. Все данные взяты из руководств по механикам игры, пояснять всё не буду, это долго и нудно.</p>
+  <p class="sub">Тир лист рассчитан на героев примерно одного уровня навыков и количества звёзд. Так что не палагайтесь полностью, выбирайте с умом, и прокачивайте персонажей по тирам которые будут ниже.</p>
+</header>
+
+<details class="toc" open>
+  <summary>📖 Содержание <span class="chev">▾</span></summary>
+  <nav class="toc-list">
+    <a href="#s1"><span>1</span>Минимальные знания</a>
+    <a href="#s2"><span>2</span>Тир лист героев</a>
+    <a href="#s3"><span>3</span>Гайд шмот</a>
+  </nav>
+</details>
+
+<!-- ============ 1 ============ -->
+<section id="s1" class="reveal">
+  <h2>1. Минимальные знания</h2>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="nm">Смертоностность</div><div class="ds">пробитие защиты врага</div></div>
+    <div class="stat"><div class="nm">Атака</div><div class="ds">повышение урона войск</div></div>
+    <div class="stat"><div class="nm">Здоровье</div><div class="ds">повышение живучестни войск</div></div>
+    <div class="stat"><div class="nm">Защита</div><div class="ds">уменьшение урона от атаки врага</div></div>
+  </div>
+
+  <div class="prior">
+    <div class="prior-card">
+      <div class="prior-cap">Плюс к урону</div>
+      <div class="prior-win">Смертоносность</div>
+      <div class="prior-vs">важнее <b>▲</b></div>
+      <div class="prior-lose">Атака</div>
+    </div>
+    <div class="prior-card">
+      <div class="prior-cap">Плюс к живучести</div>
+      <div class="prior-win">Здоровье</div>
+      <div class="prior-vs">важнее <b>▲</b></div>
+      <div class="prior-lose">Защита</div>
+    </div>
+  </div>
+
+  <h3>Герои и сборки</h3>
+  <ul class="rules">
+    <li><b>3 типа героев:</b> Спецназ, Снайпер, Мотоциклист.</li>
+    <li>Нельзя вставлять в сброку героев одного вида например Снайпер и Снайпер, и в этом духе.</li>
+    <li>Навыки героев в столбце «патруль», работают только в патруле и арене. Столбец «операции» работает только на карте атака, защита.</li>
+    <li>Каждый герой даёт процентные защиту и атаку только для своего типа войск, чем выше звезда тем выше данный бонус, конкретные цифры можно увидеть у каждого героя если нажать на повышение звезды, в пункте «операция».</li>
+    <li>Чем выше уровень героя тем больше вместимость конкретно ваших войск в один рейд, на вместимость других игроков не влияет.</li>
+  </ul>
+
+  <h3>Рейды: лидер и присоединившиеся</h3>
+  <ul class="rules">
+    <li>Если вы <b>лидер рейда</b>, то есть начали его, бонусы ваших героев и навыки учитываются полностью на вас и всех союзников которые к вам присоединяется.</li>
+    <li>Если вы <b>присоединились к рейду</b>, урон вносят лишь ваши войны, от героев берётся лишь вмесмость ваших войск в рейд.<br>А также у первых 4 игроков которые присоединились в рейд после лидера,, от первого (левого) героя берётся навык с наибольшим уровнем (если навыки одного уровня берётся верхний из столбца «операции» в меню героев) и даёт бонус всем участникам рейда.</li>
+    <li><b>Защита объекта</b> рассчитывается точно также, первый вошедший считается лидер, остальные присоединившиеся.</li>
+    <li>На <b>защите базы от игроков</b>, учитываются все баффы и навыки выставленных героев.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lbl">✔ Базовое обучение завершено</span>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2" class="reveal">
+  <h2>2. Тир лист героев</h2>
+
+  <div class="note warn">
+    <span class="lbl">⚡ Кому некогда или лень читать</span>
+    <p>Ставьте первым героем в сборке именно <b>Виксен</b> — она входит в топ почти на любой случай рейда. Остальных героев по умолчанию самых сильных. В таком случае вы сможете и начинать рейд как лидер, и присоединятся в рейд без сильных просадок.</p>
+    <p>Но учтите что командные рейды лучше начинать тому игроку у кого самая большая вместимость войск в рейды. То есть прокачен командный центр, и соответствующие технологии.</p>
+  </div>
+
+  <p>Тир лист для «Присоединяющиеся» к рейду рассчитывается только для одого первого «левого» героя.</p>
+
+  <div class="note">
+    <span class="lbl">⚠ Оговорка</span>
+    <p>Все персонажи с шансами не дают гарантированного эфекта, и пересчитавыются каждый раз как происходит атака или защита.</p>
+  </div>
+
+  <!-- ЛИДЕРСКИЕ РЕЙДЫ -->
+  <h3>——— ЛИДЕРСКИЕ РЕЙДЫ (вы начали рейд) ———</h3>
+
+  <div class="tabset">
+    <div class="chips" role="tablist" data-set="lead">
+      <button data-pane="lead1" aria-selected="true">1 · Крим-боссы</button>
+      <button data-pane="lead2" aria-selected="false">2 · PvP</button>
+      <button data-pane="lead3" aria-selected="false">3 · Сейф-ловушка</button>
+      <button data-pane="lead4" aria-selected="false">4 · Захват тюрьмы</button>
+    </div>
+
+    <div class="pane active" id="lead1" role="tabpanel">
+      <div class="pane-title">1) РЕЙД НА КРИМ-БОССОВ (НПС)</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul><li><b>Андре</b> — поднимает атаку и смертоносность + шанс доп. урона</li></ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Скарлетт</b> — поднимает смертоносность + шанс доп. урона + шанс вдвое срезать урон по своим</li>
+        <li><b>Брук</b> — поднимает атаку и смертоносность + шанс вдвое срезать урон по своим</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Сиа</b> — поднимает смертоносность</li>
+        <li><b>Виксен</b> — поднимает смертоносность + срезает урон по своим</li>
+        <li><b>Хикари</b> — поднимает атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — поднимает здоровье, защиту и смертоносность</li>
+        <li><b>Гэри</b> — поднимает здоровье и атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Люси</b> — срезает урон по своим + шанс доп. урона</li>
+        <li><b>Леон</b> — срезает урон по своим + снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+      <div class="note warn">
+        <span class="lbl">💡 Если босс достаточно слаб для вас</span>
+        <p>Берите Рикс или Дмитрий, они снижают время поимки, а риск уменьшает количество затрачиваемой энергии.<br>Не ставьте их вместе — их бонус поимки не стакается.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="lead2" role="tabpanel">
+      <div class="pane-title">2) РЕЙД НА ИГРОКА (PvP)</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul><li><b>Андре</b> — поднимает атаку и смертоносность + шанс доп. урона</li></ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Скарлетт</b> — поднимает смертоносность + шанс доп. урона + шанс вдвое срезать урон по своим</li>
+        <li><b>Брук</b> — поднимает атаку и смертоносность + шанс вдвое срезать урон по своим</li>
+        <li><b>Леон</b> — срезает урон по своим + снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Сиа</b> — поднимает смертоносность</li>
+        <li><b>Виксен</b> — поднимает смертоносность + срезает урон по своим</li>
+        <li><b>Хикари</b> — поднимает атаку</li>
+        <li><b>Гэри</b> — поднимает здоровье и атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — поднимает здоровье, защиту и смертоносность</li>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Люси</b> — срезает урон по своим + шанс доп. урона</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+
+    <div class="pane" id="lead3" role="tabpanel">
+      <div class="pane-title">3) РЕЙД НА СЕЙФ-ЛОВУШКУ <small>босс не отвечает — защита, срез урона по своим и дебаффы врага бесполезны</small></div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul><li><b>Андре</b> — поднимает атаку и смертоносность + шанс доп. урона</li></ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Скарлетт</b> — поднимает смертоносность + шанс доп. урона</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Брук</b> — поднимает атаку и смертоносность</li>
+        <li><b>Виксен</b> — поднимает смертоносность</li>
+        <li><b>Сиа</b> — поднимает смертоносность</li>
+        <li><b>Хикари</b> — поднимает атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — поднимает смертоносность</li>
+        <li><b>Гэри</b> — поднимает атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Люси</b> — шанс доп. урона</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Леон, Дмитрий</b> — их умения работают только против атакующего врага</li>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+
+    <div class="pane" id="lead4" role="tabpanel">
+      <div class="pane-title">4) РЕЙД НА ЗАХВАТ ТЮРЬМЫ</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul><li><b>Андре</b> — поднимает атаку и смертоносность + шанс доп. урона</li></ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Скарлетт</b> — поднимает смертоносность + шанс доп. урона + шанс вдвое срезать урон по своим</li>
+        <li><b>Брук</b> — поднимает атаку и смертоносность + шанс вдвое срезать урон по своим</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Леон</b> — срезает урон по своим + снижает атаку врага</li>
+        <li><b>Сиа</b> — поднимает смертоносность</li>
+        <li><b>Хикари</b> — поднимает атаку</li>
+        <li><b>Виксен</b> — поднимает смертоносность + срезает урон по своим</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — поднимает здоровье, защиту и смертоносность</li>
+        <li><b>Гэри</b> — поднимает здоровье и атаку</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Люси</b> — срезает урон по своим + шанс доп. урона</li>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- ПРИСОЕДИНЕНИЕ -->
+  <h3>——— ПРИСОЕДИНЕНИЕ К РЕЙДУ (считается только первое умение первого (левого) героя в группе) ———</h3>
+
+  <div class="tabset">
+    <div class="chips" role="tablist" data-set="join">
+      <button data-pane="join1" aria-selected="true">5 · Крим-боссы</button>
+      <button data-pane="join2" aria-selected="false">6 · PvP</button>
+      <button data-pane="join3" aria-selected="false">7 · Сейф-ловушка</button>
+      <button data-pane="join4" aria-selected="false">8 · Захват тюрьмы</button>
+    </div>
+
+    <div class="pane active" id="join1" role="tabpanel">
+      <div class="pane-title">5) К РЕЙДУ НА КРИМ-БОССОВ (НПС)</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul>
+        <li><b>Андре</b> — смертоносность</li>
+        <li><b>Виксен</b> — смертоносность</li>
+        <li><b>Сиа</b> — смертоносность</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Хикари</b> — атака</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Скарлетт</b> — шанс вдвое срезать урон</li>
+        <li><b>Брук</b> — шанс вдвое срезать урон</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Тони</b> — здоровье и защита</li>
+        <li><b>Гэри</b> — здоровье</li>
+        <li><b>Леон</b> — срезает урон</li>
+        <li><b>Люси</b> — срезает урон</li>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+
+    <div class="pane" id="join2" role="tabpanel">
+      <div class="pane-title">6) К РЕЙДУ НА ИГРОКА</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul>
+        <li><b>Андре</b> — смертоносность</li>
+        <li><b>Виксен</b> — смертоносность</li>
+        <li><b>Сиа</b> — смертоносность</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Хикари</b> — атака</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Скарлетт</b> — шанс вдвое срезать урон</li>
+        <li><b>Брук</b> — шанс вдвое срезать урон</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — здоровье и защита</li>
+        <li><b>Леон</b> — срезает урон</li>
+        <li><b>Люси</b> — срезает урон</li>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Гэри</b> — здоровье</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+
+    <div class="pane" id="join3" role="tabpanel">
+      <div class="pane-title">7) К РЕЙДУ НА СЕЙФ-ЛОВУШКУ</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul>
+        <li><b>Андре</b> — смертоносность</li>
+        <li><b>Виксен</b> — смертоносность</li>
+        <li><b>Сиа</b> — смертоносность</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Хикари</b> — атака</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>все остальные</b> — их первые умения без ответки босса не дают ничего</li>
+      </ul></div>
+    </div>
+
+    <div class="pane" id="join4" role="tabpanel">
+      <div class="pane-title">8) К РЕЙДУ НА ЗАХВАТ ТЮРЬМЫ</div>
+      <div class="tier"><span class="tier-badge t-sp">S+</span><ul>
+        <li><b>Андре</b> — смертоносность</li>
+        <li><b>Виксен</b> — смертоносность</li>
+        <li><b>Сиа</b> — смертоносность</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-s">S</span><ul>
+        <li><b>Хикари</b> — атака</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-a">A</span><ul>
+        <li><b>Скарлетт</b> — шанс вдвое срезать урон</li>
+        <li><b>Брук</b> — шанс вдвое срезать урон</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-bp">B+</span><ul>
+        <li><b>Тони</b> — здоровье и защита</li>
+        <li><b>Леон</b> — срезает урон</li>
+        <li><b>Люси</b> — срезает урон</li>
+        <li><b>Дмитрий</b> — снижает атаку врага</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-b">B</span><ul>
+        <li><b>Гэри</b> — здоровье</li>
+      </ul></div>
+      <div class="tier"><span class="tier-badge t-c">C</span><ul>
+        <li><b>Рикс</b> — не боевой</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- ОБОРОНА -->
+  <h3>——— ОБОРОНА БАЗЫ НА КАРТЕ (работают умения операции) ———</h3>
+  <div class="tier"><span class="tier-badge t-sp">S+</span><ul>
+    <li><b>Андре</b> — атака и пробитие всем офицерам, шанс усиления атаки</li>
+    <li><b>Скарлетт</b> — шанс вдвое срезать получаемую атаку всем, шанс доп. атаки, пробитие</li>
+  </ul></div>
+  <div class="tier"><span class="tier-badge t-s">S</span><ul>
+    <li><b>Брук</b> — атака всем офицерам, шанс вдвое срезать атаку, пробитие</li>
+  </ul></div>
+  <div class="tier"><span class="tier-badge t-a">A</span><ul>
+    <li><b>Леон</b> — срез атаки отряду + снижает атаку врага</li>
+    <li><b>Тони</b> — атака и защита офицерам, пробитие</li>
+  </ul></div>
+  <div class="tier"><span class="tier-badge t-b">B</span><ul>
+    <li><b>Дмитрий</b> — снижает атаку вражеских отрядов</li>
+    <li><b>Люси</b> — срез атаки отряду</li>
+    <li><b>Гэри</b> — бафф здоровью и атаке</li>
+  </ul></div>
+  <div class="tier"><span class="tier-badge t-c">C</span><ul>
+    <li><b>Виксен</b> — умение под разрушение — в обороне бесполезно</li>
+    <li><b>Сиа</b> — наступательные умения</li>
+    <li><b>Хикари</b> — только бафф атаки, без среза атаки</li>
+    <li><b>Рикс</b> — умения под марш и захват, в обороне бесполезен</li>
+  </ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3" class="reveal">
+  <h2>3. Гайд шмот</h2>
+  <h3>——— КАЧАТЬ ШМОТКУ ———</h3>
+
+  <div class="pane-title">Какие слоты дают что</div>
+  <div class="slot-row">
+    <div class="slot"><div class="ic">🪖</div><div class="nm">Шлем и ботинки</div><div class="ef">смертоносность</div></div>
+    <div class="slot"><div class="ic">🧤</div><div class="nm">Перчатки и броня</div><div class="ef">здоровье</div></div>
+  </div>
+
+  <div class="pane-title">Порядок качания слотов</div>
+  <ul class="rules">
+    <li>Лидерам рейдов (Андре, Скарлетт, Брук. Или другим Дамагерам): <b>сначала шлем и ботинки</b> — смертоносность усиливает весь отряд.</li>
+    <li>Затем <b>перчатки и броня</b> — выживание лидера держит баффы до конца боя.</li>
+    <li>Для защитников <b>сначало перчатки броня</b>, затем шлем и ботинки.</li>
+    <li><b>Сначала эпик во все 4 слота, потом усиление</b> — 4 эпика без усиления сильнее одной прокаченой шмотки.</li>
+  </ul>
+
+  <div class="pane-title">Правила</div>
+  <ul class="rules">
+    <li><b>Легендарку не вливать не удалять</b> — 0 опыта, береч на ковку.</li>
+    <li>Сброс усиления возвращает весь опыт, раз в 24 ч бесплатно.</li>
+    <li>Предел: эпик 80, легендарка 100, дальше модификация.</li>
+    <li><b>Качать одного героя до предела</b>, а не всех понемногу.</li>
+  </ul>
+
+  <footer>
+    <div>P. S. Если после всего гайда сомневаетесь напиши в ЛС <span class="who">Nekron</span> — составлю сборку специально под ваш пул</div>
+    <div class="sm">Гайд по Police Chief · тёмная тема</div>
+  </footer>
+</section>
+
+</div>
+<button id="toTop" aria-label="Наверх">↑</button>
+
+<script>
+(function(){
+  // вкладки
+  document.querySelectorAll('.tabset').forEach(function(ts){
+    ts.querySelectorAll('.chips button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        ts.querySelectorAll('.chips button').forEach(function(b){ b.setAttribute('aria-selected','false'); });
+        btn.setAttribute('aria-selected','true');
+        ts.querySelectorAll('.pane').forEach(function(p){ p.classList.remove('active'); });
+        var pane = ts.querySelector('#' + btn.dataset.pane);
+        if(pane){ pane.classList.add('active'); }
+      });
+    });
+  });
+  // кнопка наверх
+  var top = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    top.classList.toggle('show', window.scrollY > 500);
+  }, {passive:true});
+  top.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  // плавное появление
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.08});
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
